@@ -1,69 +1,97 @@
 from config import RESEND_API_KEY
 import resend
 
+from security import get_token
+
 
 resend.api_key = RESEND_API_KEY
 
 
 
 def send_email(verification_code, email_id):
-    
-    
+
+    # Build individual digit boxes
+    boxes = "".join(
+        f'<span style="display:inline-flex;align-items:center;justify-content:center;'
+        f'width:48px;height:56px;background:#0a0a0a;border-radius:10px;'
+        f'font-size:26px;font-weight:700;color:#ffffff;margin:0 4px;">'
+        f'{d}</span>'
+        for d in verification_code
+    )
+
     response = resend.Emails.send({
         "from": "AppNest <verification@mlzsattendance.store>",
         "to": [email_id],
         "subject": f"{verification_code} is your AppNest verification code",
         "html": f"""
-        <div style="font-family: Arial, Helvetica, sans-serif; max-width: 520px; margin: 30px auto; padding: 35px 25px; background: #ffffff; color: #1f2937;">
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 440px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 20px; overflow: hidden;">
 
-            <h1 style="font-size: 27px; font-weight: 700; color: #111827; margin-bottom: 12px;">
-                Verify your email.
-            </h1>
+            <!-- Top accent bar -->
+            <div style="height: 4px; background: #0a0a0a;"></div>
 
-            <p style="font-size: 15px; color: #6b7280; line-height: 1.7;">
-                Welcome to <strong style="color: #6366f1;">AppNest</strong>!
-                We're glad you're here. Enter the verification code below
-                to confirm your email address and get started.
-            </p>
+            <div style="padding: 44px 36px 36px;">
 
-            <div style="margin: 32px 0; padding: 25px 15px; background: #f5f5ff; border: 1px solid #e0e7ff; border-radius: 12px; text-align: center;">
+                <!-- Logo + step -->
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 32px; height: 32px; background: #0a0a0a; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <span style="color: #fff; font-size: 14px; font-weight: 800;">A</span>
+                        </div>
+                        <span style="font-size: 14px; font-weight: 700; color: #0a0a0a; letter-spacing: -0.3px;">AppNest</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="width: 20px; height: 20px; background: #0a0a0a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff;">1</span>
+                        <span style="width: 20px; height: 20px; background: #f3f4f6; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #9ca3af;">2</span>
+                        <span style="width: 20px; height: 20px; background: #f3f4f6; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #9ca3af;">3</span>
+                    </div>
+                </div>
 
-                <p style="font-size: 12px; color: #6b7280; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 14px;">
-                    Your verification code
-                </p>
-
-                <h1 style="font-size: 36px; letter-spacing: 10px; color: #4f46e5; margin: 0; font-weight: 700;">
-                    {verification_code}
+                <!-- Copy -->
+                <h1 style="font-size: 22px; font-weight: 700; color: #0a0a0a; letter-spacing: -0.5px; margin: 0 0 8px;">
+                    Confirm your email
                 </h1>
-
-            </div>
-
-            <p style="font-size: 14px; color: #6b7280; line-height: 1.7;">
-                This code will expire in <strong>10 minutes</strong>.
-                Please don't share it with anyone. Our team will never
-                ask you for this code.
-            </p>
-
-            <div style="border-top: 1px solid #e5e7eb; margin-top: 30px; padding-top: 22px;">
-
-                <p style="font-size: 13px; color: #9ca3af; line-height: 1.6;">
-                    If you didn't request this verification code, you can
-                    safely ignore this email. Someone may have entered your
-                    email address by mistake.
+                <p style="font-size: 14px; color: #6b7280; line-height: 1.6; margin: 0 0 36px;">
+                    Enter this code to finish setting up your account.
                 </p>
 
-                <p style="font-size: 14px; color: #4b5563; margin-top: 25px;">
-                    Cheers,<br>
-                    <strong>The AppNest Team 💜</strong>
-                </p>
+                <!-- Code boxes -->
+                <div style="text-align: center; margin-bottom: 36px;">
+                    <div style="display: inline-block; padding: 20px 24px; background: #fafafa; border: 1px solid #f0f0f0; border-radius: 16px;">
+                        {boxes}
+                    </div>
+                </div>
 
-                <p style="font-size: 11px; color: #b0b0b0; text-align: center; margin-top: 35px;">
-                    © 2026 AppNest. All rights reserved.<br>
-                    Automated message · Please do not reply
-                </p>
+                <!-- Expiry -->
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <span style="font-size: 12px; color: #9ca3af;">
+                        ⏳&ensp;Expires in 10 minutes
+                    </span>
+                </div>
+
+                <!-- Divider -->
+                <div style="border-top: 1px solid #f3f4f6; padding-top: 24px;">
+
+                    <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px;">
+                        <div style="width: 28px; height: 28px; background: #f0fdf4; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <span style="font-size: 12px;">✓</span>
+                        </div>
+                        <p style="font-size: 13px; color: #6b7280; line-height: 1.5; margin: 0;">
+                            <strong style="color: #0a0a0a;">Don't share this code.</strong><br>
+                            AppNest will never ask you for it.
+                        </p>
+                    </div>
+
+                    <p style="font-size: 12px; color: #9ca3af; line-height: 1.5; margin: 0 0 28px;">
+                        Didn't create an account? No action needed — this code will expire automatically.
+                    </p>
+
+                    <p style="font-size: 11px; color: #d1d5db; text-align: center; margin: 0;">
+                        AppNest · No-reply · Do not forward
+                    </p>
+                </div>
 
             </div>
         </div>
         """
-    })
+    })    
 
