@@ -5,37 +5,44 @@ from config import DATABASE_PATH
 conn = sqlite3.connect(DATABASE_PATH)
 cursor = conn.cursor()
 
+conn.row_factory = sqlite3.Row
+
 
 def read(table_name, column_name, value):
     
     cursor.execute(
-        f"SELECT * FROM {table_name}"
+        f"SELECT * FROM {table_name} "
         f"WHERE {column_name} = ?",
         (value,)
     )
     
-    result = cursor.fetchone()   
+    return cursor.fetchone()   
     
     
-def create(table_name, column_name, value):
+def create(table_name, addons):
     
-    cursor.execute(
-        f"INSERT INTO {table_name} ({column_name}) VALUES (?)",
-        (value,)
-    )
+    for column, value in addons.items():
+        
+        cursor.execute(
+            f"INSERT INTO {table_name} ({column})",
+            (value,)
+        )
 
     conn.commit()   
     
     
-def update(table_name, column, value, where_column, where_value):
+def update(addons):
     
-    cursor.execute(
-        f"UPDATE {table_name} SET {column} = ?"
-        f"WHERE {where_column} = ?",
-        (value, where_value)
-    )
+    for table_name, column, column_value, where_column, where_value in addons:
+        
+        cursor.execute(
+            f"UPDATE {table_name} SET {column} = ?"
+            f"WHERE {where_column} = ?",
+            (column_value , where_value)
+        )
     
-    conn.commit()   
+    conn.commit()
+    
     
 def delete(table_name, column_name, value):
     
