@@ -1,5 +1,11 @@
+from http import HTTPStatus
+from json import dumps
+import traceback
+from werkzeug.exceptions  import HTTPException
 
-import json
+from pathlib import Path
+LOG_FILE = Path(__file__).resolve().parent.parent / "app.log"
+
 
 
 class AppError(Exception):
@@ -31,8 +37,44 @@ class InvalidVerificationCode(AppError):
     error_msg = "Invalid or expired verification code"
         
         
-def error_handler(error):
+class DisqualifiedInput(AppError):
+    status_code = 400
+    error_msg = "Password must be at least 8 characters and include a number and a special character"
+    
+    
+class AttemptLimit(AppError):
+    status_code = 409
+    error_msg = "Too many attempts"
+    
+    
+class ExpiredVerificationCode(AppError):
+    status_code = 410
+    error_msg = "Expired verification code"
+    
+    
+class ValidationError(AppError):
+    status_code = 553
+    error_msg = "Malformed Email Address"
+
+
+
+def specific_error_handler(error):
     
     error_data = {"status code": error.status_code, "error msg": error.error_msg}
-    return json.dumps(error_data)
+    return dumps(error_data)
 
+def unexpected_error_handler(error):
+    
+    if isinstance(error, HTTPException):
+        return error
+    
+    with open(LOG_FILE, "a", encoding="utf-8") as log_file:
+        traceback.print_exception(
+        type(error),
+        error,
+        error.__traceback__,
+        file=log_file
+    )
+        
+    error_data = {"status code": 500, "error_msg": "Something Went Wrong!"}
+    return dumps(error_data)
