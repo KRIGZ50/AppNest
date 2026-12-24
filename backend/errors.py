@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from json import dumps
+from flask import jsonify
 import traceback
 from werkzeug.exceptions  import HTTPException
 
@@ -56,25 +56,49 @@ class ValidationError(AppError):
     status_code = 553
     error_msg = "Malformed Email Address"
 
+class ResendLimit(AppError):
+    status_code = 429
+    error_msg = "Maximum number of OTP requests"
 
 
 def specific_error_handler(error):
-    
-    error_data = {"status code": error.status_code, "error msg": error.error_msg}
-    return dumps(error_data)
 
-def unexpected_error_handler(error):
-    
-    if isinstance(error, HTTPException):
-        return error
+    error_data = {
+        "status_code": error.status_code,
+        "error": error.error_msg
+    }
     
     with open(LOG_FILE, "a", encoding="utf-8") as log_file:
-        traceback.print_exception(
-        type(error),
-        error,
-        error.__traceback__,
-        file=log_file
-    )
+            traceback.print_exception(
+                type(error),
+                error,
+                error.__traceback__,
+                file=log_file
+            )
+
+    return jsonify(error_data), error.status_code
+
+
+
+def unexpected_error_handler(error):
+
+    if isinstance(error, HTTPException):
         
-    error_data = {"status code": 500, "error_msg": "Something Went Wrong!"}
-    return dumps(error_data)
+        return jsonify({
+            "status_code": error.code,
+            "error": error.description
+        }), error.code
+
+
+    with open(LOG_FILE, "a", encoding="utf-8") as log_file:
+        traceback.print_exception(
+            type(error),
+            error,
+            error.__traceback__,
+            file=log_file
+        )
+
+    return jsonify({
+        "status_code": 500,
+        "error": "Something Went Wrong!"
+    }), 500

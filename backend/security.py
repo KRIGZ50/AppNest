@@ -5,7 +5,7 @@ import secrets
 
 ####        HASHING       ####
 
-def pass_hashing(password):
+def pass_otp_hashing(password):
     
     hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
     return hashed
@@ -18,11 +18,11 @@ def token_hashing(token):
 
 ####    COMPARING     ####
 
-def verify(password, stored_hash):
-    return bcrypt.checkpw(password.encode(), stored_hash.encode())   
+def verify_pass_otp(value, stored_hash):
+    return bcrypt.checkpw(value.encode(), stored_hash)   
         
         
-def verify(token, stored_hash):
+def verify_token(token, stored_hash):
     
     return hmac.compare_digest(
         hashlib.sha256(token.encode()).hexdigest(),
@@ -33,4 +33,7 @@ def verify(token, stored_hash):
 #### TOKEN GENERATION  ####
 
 def get_token():
-    return secrets.token_urlsafe(32)
+    return  lambda: secrets.token_urlsafe(32)   
+
+def get_otp():
+    return f"{secrets.randbelow(100_000_000):08d}"   

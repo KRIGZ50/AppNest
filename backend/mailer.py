@@ -1,16 +1,20 @@
-from config import RESEND_API_KEY
+from .config import RESEND_API_KEY
 import resend
 
-from security import get_token
+from .security import get_token
 
 
 resend.api_key = RESEND_API_KEY
 
+'''
+def send_email(verification_code, email_id):
+    return 443781'''
 
 
 def send_email(verification_code, email_id):
+    
+    print("confirmation of mail sending... PT 2!")
 
-    # Build individual digit boxes
     boxes = "".join(
         f'<span style="display:inline-flex;align-items:center;justify-content:center;'
         f'width:48px;height:56px;background:#0a0a0a;border-radius:10px;'
@@ -64,7 +68,7 @@ def send_email(verification_code, email_id):
                 <!-- Expiry -->
                 <div style="text-align: center; margin-bottom: 40px;">
                     <span style="font-size: 12px; color: #9ca3af;">
-                        ⏳&ensp;Expires in 10 minutes
+                        &ensp;Expires in 10 minutes
                     </span>
                 </div>
 
@@ -94,4 +98,3 @@ def send_email(verification_code, email_id):
         </div>
         """
     })    
-

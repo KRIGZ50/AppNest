@@ -1,36 +1,49 @@
 import sqlite3
-from config import DATABASE_PATH
+import os
+from ..config import DATABASE_PATH
 
 
-conn = sqlite3.connect(DATABASE_PATH)
-cursor = conn.cursor()
-
+conn = sqlite3.connect(DATABASE_PATH, check_same_thread = False)
 conn.row_factory = sqlite3.Row
+
+cursor = conn.cursor()
 
 
 def read(table_name, column_name, value):
-    
     cursor.execute(
         f"SELECT * FROM {table_name} "
         f"WHERE {column_name} = ?",
         (value,)
     )
-    
-    return cursor.fetchone()   
+
+    return cursor.fetchone()
     
     
 def create(table_name, addons):
     
-    for column, value in addons.items():
+    print("FROM QUERIES.PY", table_name, addons)
+    
+    columns = ""
+    placeholders = ""
+    
+    no_columns = len(addons.keys())
+    
+    for column in addons.keys():
+        columns += f"{column}" + ", "
         
-        cursor.execute(
-            f"INSERT INTO {table_name} ({column})",
-            (value,)
-        )
-
+    for i in range(no_columns):
+        placeholders += "?, "
+        
+    columns = columns.rstrip(", ")
+    placeholders = placeholders.rstrip(", ")
+        
+    cursor.execute(
+            f"INSERT INTO {table_name} ({columns}) VALUES ({placeholders})",
+            (tuple(addons.values()))
+    )
     conn.commit()   
     
-    
+     
 def update(addons):
     
     for table_name, column, column_value, where_column, where_value in addons:

@@ -3,4 +3,8 @@ import os
 
 
 dotenv.load_dotenv()
-DATABASE_PATH = os.environ.get("DATABASE_PATH", "keyauth.db")
+
+BASE_DIR = os.path.dirname(os.path.abspath("appnest.db"))
+DATABASE_PATH = os.path.join(BASE_DIR , "appnest.db")
+
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY")
