@@ -198,8 +198,8 @@ def login_check(ent_username, ent_password, ip):
     
     else:
         addons = [
-            ("ip_attempts", "attempts", attempts - 1, "ip", ip)
-        ]
+                    ("ip_attempts", "attempts", attempts - 1, "ip", ip)
+                ]
         update(addons)
     
     ent_username = ent_username.lower()
@@ -304,31 +304,30 @@ def reset_password_check(email, ent_code, ent_pass, rep_ent_pass):
     
     valid_pass = pass_check(ent_pass)
     
-    if not valid_pass or ent_pass == rep_ent_pass:
+    if not valid_pass or not ent_pass == rep_ent_pass:
         raise DisqualifiedInput()
     
         
     result = read("verification_codes", "email", email)
     user = read("accounts", "email", email)
     
-    attempt_limit = result["attempts"]
+    attempts = result["attempts"]
     otp_hash = result["code_hash"]
-    resend_no = result["resends"]
-    code_expired = False
     
-    if resend_no == 0:
-        raise ResendLimit()
+    if attempts == 0:
+        raise AttemptLimit()
+    
+    addons = [
+            ("verification_codes", "attempts", attempts - 1, "email", email)
+            ]
+    update(addons)
     
     current_time = datetime.now()
     expiry_time = datetime.fromisoformat(result["expires_at"])
     
     
     if current_time > expiry_time:
-        code_expired = True
-        raise ExpiredVerificationCode
-        
-    if not attempt_limit:
-        raise AttemptLimit()
+        raise ExpiredVerificationCode()
         
 
     verified = verify_pass_otp(ent_code, otp_hash)
